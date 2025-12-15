@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>GlowLab – Kozmetik Sitesi</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root{
+      --brand:#8E7AB5; --accent:#FF8FAB; --bg:#FFF7FB; --card:#FFFFFF;
+      --text:#222; --muted:#666; --radius:14px;
+      --shadow:0 10px 24px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);color:var(--text);line-height:1.6;
+    }
+    a{text-decoration:none;color:inherit}
+    h1,h2,h3{margin-bottom:.5rem}
+    .container{max-width:1100px;margin:auto;padding:24px}
+    /* NAV */
+    .nav{
+      position:sticky;top:0;z-index:10;
+      background:#fff;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 24px;box-shadow:0 2px 10px rgba(0,0,0,.05);
+    }
+    .brand{display:flex;align-items:center;gap:8px;font-weight:700}
+    .brand-dot{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+    .nav-links{display:flex;gap:16px;font-weight:600}
+    .nav-links a{padding:6px 10px;border-radius:999px}
+    .nav-links a.active,
+    .nav-links a:hover{background:var(--brand);color:#fff}
+    /* GENEL */
+    .btn{
+      display:inline-block;padding:10px 18px;border-radius:999px;
+      background:var(--brand);color:#fff;font-weight:600;border:none;
+      cursor:pointer;font-size:.9rem;
+    }
+    .btn-secondary{background:#fff;color:var(--brand);border:2px solid var(--brand)}
+    .btn-small{padding:6px 12px;font-size:.8rem}
+    .hero{
+      display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center;
+      margin:26px 0;
+    }
+    .panel{
+      background:var(--card);padding:24px;border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .hero-img{
+      width:100%;border-radius:var(--radius);
+      box-shadow:var(--shadow);display:block;
+    }
+    .note{font-size:.9rem;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+    .card{
+      background:var(--card);border-radius:var(--radius);
+      box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+    }
+    .card img{
+      width:100%;height:180px;object-fit:cover;display:block;
+    }
+    .card-body{padding:14px;display:flex;flex-direction:column;gap:6px}
+    .price{font-weight:800;margin-top:4px}
+    .badge{
+      display:inline-block;background:#f3eafd;color:#4b3d6b;
+      padding:4px 10px;border-radius:999px;font-size:.8rem;margin-right:6px;
+    }
+    hr.soft{border:0;height:1px;background:linear-gradient(90deg,transparent,#e5e5e5,transparent);margin:24px 0}
+    input,select,textarea{
+      font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #ddd;
+      width:100%;background:#fff;
+    }
+    textarea{resize:vertical}
+    form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .filterbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+    footer{margin-top:40px;background:#fff}
+    footer .container{padding:18px}
+    /* BÖLÜM GÖRÜNÜRLÜK */
+    section.page{display:none;padding-top:12px;padding-bottom:30px}
+    section.page.active{display:block}
+
+    /* SEPET */
+    .cart-fab{
+      position:fixed;right:18px;bottom:18px;
+      background:var(--brand);color:#fff;border-radius:999px;
+      padding:10px 14px;display:flex;align-items:center;gap:8px;
+      box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;font-weight:600;
+      z-index:20;
+    }
+    .cart-fab span{background:#fff;color:var(--brand);border-radius:999px;padding:2px 8px;font-size:.8rem}
+    .cart-panel{
+      position:fixed;right:18px;bottom:70px;width:320px;max-height:70vh;
+      background:#fff;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.25);
+      display:none;flex-direction:column;overflow:hidden;z-index:20;
+    }
+    .cart-panel.open{display:flex}
+    .cart-header{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:10px 14px;border-bottom:1px solid #eee;background:#faf7ff;
+      font-weight:600;
+    }
+    .cart-close{background:none;border:none;font-size:1rem;cursor:pointer}
+    .cart-items{padding:10px 14px;flex:1;overflow:auto;font-size:.9rem}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+    .cart-item-info{flex:1}
+    .cart-qty{display:flex;align-items:center;gap:4px}
+    .cart-qty button{width:22px;height:22px;border-radius:50%;border:1px solid #ccc;background:#fff;font-size:.9rem;cursor:pointer}
+    .cart-footer{border-top:1px solid #eee;padding:10px 14px;font-size:.9rem}
+    .cart-footer-top{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:600}
+    .cart-empty{text-align:center;color:var(--muted);margin-top:10px}
+    .btn-checkout{width:100%;margin-top:6px}
+
+    /* CANLI DESTEK */
+    .chat-fab{
+      position:fixed;left:18px;bottom:18px;
+      background:#fff;color:var(--brand);border-radius:999px;
+      padding:8px 14px;display:flex;align-items:center;gap:6px;
+      box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;font-weight:600;
+      z-index:20;font-size:.9rem;
+    }
+    .chat-panel{
+      position:fixed;left:18px;bottom:70px;width:280px;max-height:65vh;
+      background:#fff;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.25);
+      display:none;flex-direction:column;overflow:hidden;z-index:20;
+    }
+    .chat-panel.open{display:flex}
+    .chat-header{padding:8px 12px;background:#faf7ff;border-bottom:1px solid #eee;font-weight:600;font-size:.9rem}
+    .chat-messages{padding:8px 10px;flex:1;overflow:auto;font-size:.85rem;background:#fff}
+    .chat-form{border-top:1px solid #eee;padding:6px}
+    .chat-form input{width:100%;padding:8px 10px;font-size:.85rem}
+    .msg{margin-bottom:6px;max-width:90%}
+    .msg span{display:inline-block;padding:6px 8px;border-radius:12px}
+    .msg.user{text-align:right}
+    .msg.user span{background:var(--brand);color:#fff;border-bottom-right-radius:2px}
+    .msg.bot span{background:#f1ecff;color:#333;border-bottom-left-radius:2px}
+
+    /* MODAL (Ürün Detay + Checkout) */
+    .modal{
+      position:fixed;inset:0;background:rgba(0,0,0,.45);
+      display:none;align-items:center;justify-content:center;z-index:60;
+      padding:18px;
+    }
+    .modal.open{display:flex}
+    .modal-box{
+      width:min(520px, 100%);
+      background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .modal-head{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:12px 14px;background:#faf7ff;border-bottom:1px solid #eee;
+      font-weight:700;
+    }
+    .modal-body{padding:14px}
+    .modal-close{background:none;border:none;font-size:1.1rem;cursor:pointer}
+    .pill{display:inline-block;background:#f3eafd;color:#4b3d6b;padding:4px 10px;border-radius:999px;font-size:.8rem;margin-right:6px}
+
+    /* Checkout adımları */
+    .steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .step{padding:6px 10px;border-radius:999px;background:#f1ecff;color:#333;font-size:.85rem}
+    .step.active{background:var(--brand);color:#fff}
+
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr 1fr}
+      .nav{flex-wrap:wrap;gap:10px}
+    }
+    @media (max-width:600px){
+      .grid{grid-template-columns:1fr}
+      form .row{grid-template-columns:1fr}
+      .cart-panel{width:94%;right:3%}
+      .chat-panel{width:88%;left:6%}
+    }
+  </style>
+</head>
+
+<body>
+  <header class="nav">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <a href="#home">GlowLab</a>
+    </div>
+    <nav class="nav-links" aria-label="Ana menü">
+      <a href="#home" data-page="home" class="active">Anasayfa</a>
+      <a href="#products" data-page="products">Ürünler</a>
+      <a href="#quiz" data-page="quiz">Cilt Testi & İletişim</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="home" class="page active">
+      <div class="hero">
+        <div class="panel">
+          <h1>Cildin, saçın ve vücudun parlasın ✨</h1>
+          <p>GlowLab, cilt, saç ve vücut için basit ve güvenilir ürün önerileri sunan
+             öğrenci projesi bir web sitesidir.</p>
+          <p style="margin:10px 0 14px">
+            <button class="btn" data-goto="products">Ürünleri Keşfet</button>
+            <button class="btn btn-secondary" data-goto="quiz">2 Dakikalık Cilt Testi</button>
+          </p>
+          <p class="note">Bu site HTML + CSS + JavaScript ile bir ders projesi olarak tasarlanmıştır.</p>
+        </div>
+        <div class="panel">
+          <img class="hero-img"
+               src="https://glowlab.co.nz/cdn/shop/files/XmasGiftBox_640x640_crop_center.jpg?v=1715635467"
+               alt="Makyaj, saç ve cilt bakım ürünlerinden oluşan estetik bir düzenleme">
+        </div>
+      </div>
+
+      <h2>Öne Çıkan Ürünler</h2>
+      <div class="grid">
+        <article class="card">
+          <img src="https://glowlab.co.nz/cdn/shop/files/SensitiveHydraGelMoisturiser_640x640_crop_center.jpg?v=1715318349"
+               alt="Nemlendirici krem ve lavanta görseli">
+          <div class="card-body">
+            <h3>HydraGlow Nemlendirici</h3>
+            <div>
+              <span class="badge">Bakım</span>
+              <span class="badge">Karma</span>
+            </div>
+            <p class="price">399₺</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="https://glowlab.co.nz/cdn/shop/files/Body_Lotion_640x640_crop_center.jpg?v=1715320576"
+               alt="Vücut losyonu ve krem görseli">
+          <div class="card-body">
+            <h3>Shea Butter Vücut Losyonu</h3>
+            <div>
+              <span class="badge">Vücut</span>
+              <span class="badge">Tümü</span>
+            </div>
+            <p class="price">219₺</p>
+          </div>
+        </article>
+        <article class="card">
+          <img src="https://glowlab.co.nz/cdn/shop/files/GLOWLABHAIR7027_640x640_crop_center.jpg?v=1733267931"
+               alt="Saç bakım yağı şişesi">
+          <div class="card-body">
+            <h3>Keratin Saç Bakım Yağı</h3>
+            <div>
+              <span class="badge">Saç</span>
+              <span class="badge">Tümü</span>
+            </div>
+            <p class="price">289₺</p>
+          </div>
+        </article>
+      </div>
+
+      <hr class="soft">
+
+      <section aria-labelledby="newsletter">
+        <h2 id="newsletter">Bülten</h2>
+        <p>Kısa bakım rehberleri ve indirim haberleri için e-posta listesine katıl.</p>
+        <form>
+          <div class="row">
+            <label>Ad Soyad
+              <input name="name" required>
+            </label>
+            <label>E-posta
+              <input name="email" type="email" required>
+            </label>
+          </div>
+          <p style="margin-top:12px"><button class="btn" type="submit">Kaydol</button></p>
+        </form>
+        <p class="note">Not: Bu form sadece örnektir; gerçek e-posta göndermez.</p>
+      </section>
+    </section>
+
+    <section id="products" class="page">
+      <h1>Ürün Kataloğu</h1>
+      <p class="note">Filtreleyerek cilt, saç ve vücut ürünlerini rahatça bulabilirsin. Kartın üzerine tıklarsan ürün detayını görürsün.</p>
+
+      <div class="filterbar">
+        <input id="q" type="search" placeholder="Ara (örn: serum, şampuan, losyon)">
+        <select id="cat">
+          <option value="*">Tüm Kategoriler</option>
+          <option>Bakım</option>
+          <option>Temizleme</option>
+          <option>Güneş</option>
+          <option>Makyaj</option>
+          <option>Saç</option>
+          <option>Vücut</option>
+        </select>
+        <select id="skin">
+          <option value="*">Tüm Cilt Tipleri</option>
+          <option>Karma</option>
+          <option>Yağlı</option>
+          <option>Kuru</option>
+          <option>Tümü</option>
+        </select>
+      </div>
+
+      <div class="grid" id="productsGrid" aria-live="polite"></div>
+
+      <hr class="soft">
+
+      <section aria-labelledby="reviewsTitle">
+        <h2 id="reviewsTitle">Kullanıcı Yorumları</h2>
+        <p class="note">Bu yorumlar ders projesi için simülasyondur ve tarayıcıda saklanır.</p>
+
+        <div class="panel" style="margin-top:12px">
+          <form id="reviewForm">
+            <div class="row">
+              <label>Ürün
+                <select id="reviewProduct" required></select>
+              </label>
+              <label>Puan
+                <select id="reviewRating" required>
+                  <option value="5">5 ⭐</option>
+                  <option value="4">4 ⭐</option>
+                  <option value="3">3 ⭐</option>
+                  <option value="2">2 ⭐</option>
+                  <option value="1">1 ⭐</option>
+                </select>
+              </label>
+            </div>
+            <br>
+            <label>Adınız
+              <input id="reviewName" required placeholder="örn: Bengü">
+            </label>
+            <br><br>
+            <label>Yorumunuz
+              <textarea id="reviewText" rows="4" required placeholder="Ürünü nasıl buldunuz?"></textarea>
+            </label>
+            <p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn" type="submit">Yorumu Gönder</button>
+              <button class="btn btn-secondary" type="button" id="clearReviewsBtn">Yorumları Temizle</button>
+            </p>
+          </form>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <div id="reviewsList" class="note">Henüz yorum yok.</div>
+        </div>
+      </section>
+    </section>
+
+    <section id="quiz" class="page">
+      <h1>Cilt Tipi Mini Testi</h1>
+      <p>Bu 3 soruluk test sonucunda tahmini cilt tipin gösterilir.</p>
+
+      <form id="quizForm" style="margin-top:14px">
+        <label>Yüzünde parlama en çok nerede?
+          <select name="oil" required>
+            <option value="low">Az</option>
+            <option value="tzone">T bölgesi</option>
+            <option value="high">Genel olarak çok</option>
+          </select>
+        </label><br><br>
+        <label>Yıkamadan sonra gerginlik hissi?
+          <select name="tight" required>
+            <option value="no">Hayır</option>
+            <option value="yes">Evet</option>
+          </select>
+        </label><br><br>
+        <label>Sivilce/siyah nokta sıklığı?
+          <select name="acne" required>
+            <option value="none">Nadiren</option>
+            <option value="sometimes">Bazen</option>
+            <option value="often">Sık</option>
+          </select>
+        </label><br><br>
+        <button class="btn" type="submit">Sonucu Gör</button>
+      </form>
+
+      <p id="quizResult" class="panel" style="margin-top:14px;display:none;" tabindex="-1"></p>
+
+      <hr class="soft">
+
+      <h2>İletişim</h2>
+      <p class="note">Sorular, öneriler veya proje geri bildirimi için formu doldur.</p>
+      <form>
+        <div class="row">
+          <label>Ad Soyad
+            <input required>
+          </label>
+          <label>E-posta
+            <input type="email" required>
+          </label>
+        </div>
+        <br>
+        <label>Mesajınız
+          <textarea rows="5" required></textarea>
+        </label>
+        <p style="margin-top:12px">
+          <button class="btn" type="submit">Gönder</button>
+        </p>
+      </form>
+
+      <p class="note" style="margin-top:10px">
+        Bu site bir ders projesidir; ticari satış yapılmamaktadır.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>©️ 2025 GlowLab • Kozmetik Web Sitesi Projesi</p>
+    </div>
+  </footer>
+
+  <div class="cart-fab" id="cartFab">
+    🛒 Sepet <span id="cartCount">0</span>
+  </div>
+
+  <div class="cart-panel" id="cartPanel" aria-label="Alışveriş sepeti">
+    <div class="cart-header">
+      <span>Sepet</span>
+      <button class="cart-close" id="cartClose">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-footer">
+      <div class="cart-footer-top">
+        <span>Toplam</span>
+        <span id="cartTotal">0₺</span>
+      </div>
+      <div class="cart-footer-top" style="font-weight:500">
+        <span>Kargo (Worldwide)</span>
+        <span id="cartShipping">0₺</span>
+      </div>
+      <div class="cart-footer-top">
+        <span>Genel Toplam</span>
+        <span id="cartGrandTotal">0₺</span>
+      </div>
+      <p class="note" style="margin-top:6px">
+        Worldwide shipping mevcuttur. <b><span id="freeShipLimitText"></span></b> ve üzeri siparişlerde kargo ücretsiz.
+      </p>
+
+      <button class="btn btn-checkout" type="button" id="checkoutBtn">Checkout (Demo)</button>
+      <button class="btn btn-secondary btn-checkout" type="button" id="clearCartBtn">Sepeti Temizle</button>
+      <p class="note" style="margin-top:6px">Not: Bu sepet yalnızca ders projesi simülasyonudur.</p>
+    </div>
+  </div>
+
+  <div class="chat-fab" id="chatFab">💬 Canlı Destek</div>
+  <div class="chat-panel" id="chatPanel" aria-label="Canlı destek sohbeti">
+    <div class="chat-header">Canlı Destek (Bot)</div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" placeholder="Mesajını yaz..." autocomplete="off">
+    </form>
+  </div>
+
+  <div class="modal" id="productModal" aria-label="Ürün detayı" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="pmTitle">Ürün</span>
+        <button class="modal-close" id="pmClose" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <span class="pill" id="pmCat"></span>
+          <span class="pill" id="pmSkin"></span>
+        </div>
+        <p class="note" id="pmDesc"></p>
+        <hr class="soft">
+        <p><b>İçerik:</b> <span class="note" id="pmIng"></span></p>
+        <p style="margin-top:8px"><b>Kullanım:</b> <span class="note" id="pmUse"></span></p>
+        <hr class="soft">
+        <button class="btn" id="pmAddToCart" type="button">Sepete Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="checkoutModal" aria-label="Checkout" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>Checkout (Demo)</span>
+        <button class="modal-close" id="coClose" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="steps" id="coSteps">
+          <span class="step active" data-step="1">1) Adres</span>
+          <span class="step" data-step="2">2) Kargo</span>
+          <span class="step" data-step="3">3) Ödeme</span>
+          <span class="step" data-step="4">4) Özet</span>
+        </div>
+
+        <div id="coStep1">
+          <div class="row">
+            <label>Ad Soyad <input id="coName" placeholder="Ad Soyad"></label>
+            <label>Telefon <input id="coPhone" placeholder="05xx..."></label>
+          </div>
+          <br>
+          <label>Adres <textarea id="coAddr" rows="3" placeholder="Adres"></textarea></label>
+          <p style="margin-top:12px"><button class="btn" id="coNext1" type="button">Devam</button></p>
+        </div>
+
+        <div id="coStep2" style="display:none">
+          <p><b>Worldwide Shipping</b> aktif.</p>
+          <p class="note">Kargo ücreti: Limit altı sabit, limit üstü ücretsiz.</p>
+          <label>Kargo Yöntemi
+            <select id="coShipMethod">
+              <option value="standard">Standart (2-4 iş günü) – Demo</option>
+              <option value="express">Express (1-2 iş günü) – Demo</option>
+            </select>
+          </label>
+          <p style="margin-top:12px;display:flex;gap:10px">
+            <button class="btn btn-secondary" id="coBack2" type="button">Geri</button>
+            <button class="btn" id="coNext2" type="button">Devam</button>
+          </p>
+        </div>
+
+        <div id="coStep3" style="display:none">
+          <label>Kart Numarası <input id="coCard" placeholder="0000 0000 0000 0000"></label>
+          <div class="row" style="margin-top:10px">
+            <label>SKT <input id="coExp" placeholder="AA/YY"></label>
+            <label>CVV <input id="coCvv" placeholder="123"></label>
+          </div>
+          <p class="note" style="margin-top:8px">Bu ekran tamamen simülasyondur, veri gönderilmez.</p>
+          <p style="margin-top:12px;display:flex;gap:10px">
+            <button class="btn btn-secondary" id="coBack3" type="button">Geri</button>
+            <button class="btn" id="coNext3" type="button">Devam</button>
+          </p>
+        </div>
+
+        <div id="coStep4" style="display:none">
+          <h3 style="margin-bottom:6px">Sipariş Özeti</h3>
+          <div class="note" id="coSummary"></div>
+          <p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" id="coFinish" type="button">Siparişi Tamamla (Demo)</button>
+            <button class="btn btn-secondary" id="coBack4" type="button">Geri</button>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      const PRODUCTS = [
+        {id:1,name:"HydraGlow Nemlendirici",price:399,category:"Bakım",skin:"Karma",
+          img:"https://glowlab.co.nz/cdn/shop/files/SensitiveHydraGelMoisturiser_640x640_crop_center.jpg?v=1715318349",
+          desc:"Hassas ve karma ciltler için su bazlı, hafif dokulu nemlendirici. Bariyeri desteklemeye yardımcı olur.",
+          ing:"Hyaluronik Asit, Panthenol, Aloe Vera",
+          use:"Temiz cilde sabah/akşam ince bir tabaka halinde uygula."},
+        {id:2,name:"Velvet Matte Ruj",price:299,category:"Makyaj",skin:"Tümü",
+          img:"https://i.pinimg.com/originals/f4/a0/41/f4a041ea4c6a6882415fb9fe0e3f29a8.jpg",
+          desc:"Mat bitişli, kadifemsi dokulu ruj. Gün boyu konforlu kullanım hedefler.",
+          ing:"Vitamin E, Wax karışımı",
+          use:"Dudak kalemi sonrası tek katta uygulayabilirsin."},
+        {id:3,name:"SPF50+ Renk Eşitleyici",price:459,category:"Güneş",skin:"Karma",
+          img:"https://glowlab.co.nz/cdn/shop/files/KeyBenefits2_8724a63d-fb1b-4ac4-ab0a-fddc011e4021_640x640_crop_center.jpg?v=1715317474",
+          desc:"Yüksek korumalı renk eşitleyici güneş ürünü. Hafif kapatıcılık sağlar.",
+          ing:"UV filtreleri, Niacinamide",
+          use:"Güneşe çıkmadan 15 dk önce yeterli miktarda uygula."},
+        {id:4,name:"C-Vitamin Serumu",price:549,category:"Bakım",skin:"Kuru",
+          img:"https://static.chemistwarehouse.co.nz/ams/media/pi/130314/ADD7_800.jpg",
+          desc:"Aydınlatıcı serum; cilt tonunu eşitlemeye ve canlı görünüm vermeye yardımcı olur.",
+          ing:"C Vitamini türevi, Ferulik Asit",
+          use:"Akşam rutinde 2-3 damla, ardından nemlendirici."},
+        {id:5,name:"Micellar Temizleyici",price:199,category:"Temizleme",skin:"Yağlı",
+          img:"https://glowlab.co.nz/cdn/shop/files/GelCleanser_640x640_crop_center.jpg?v=1715317908",
+          desc:"Günlük nazik temizleme. Yağlı ciltte arındırıcı his bırakmayı hedefler.",
+          ing:"Miseller, Gliserin",
+          use:"Pamuğa dök, yüz ve göz çevresini nazikçe sil."},
+        {id:6,name:"Hyaluronik Asit Tonik",price:279,category:"Bakım",skin:"Karma",
+          img:"https://glowlab.co.nz/cdn/shop/files/HyaluronicCleanser_770x700_crop_center.jpg?v=1715319449",
+          desc:"Nem desteği sağlayan tonik. Rutin öncesi cildi hazırlar.",
+          ing:"Hyaluronik Asit, Allantoin",
+          use:"Temizleme sonrası avuca/pamuğa alıp uygula."},
+        {id:7,name:"Blackberry & Bay Body Wash",price:229,category:"Bakım",skin:"Tümü",
+          img:"https://glowlab.co.nz/cdn/shop/files/Blackberry_BayBodyWash_640x640_crop_center.jpg?v=1715320979",
+          desc:"Meyvemsi ferah kokulu duş jeli. Günlük kullanıma uygun.",
+          ing:"Gül suyu, Yumuşatıcı ajanlar",
+          use:"Islak cilde köpürt, durula."},
+        {id:8,name:"Köpük Temizleyici",price:189,category:"Temizleme",skin:"Karma",
+          img:"https://glowlab.co.nz/cdn/shop/files/FaceWashForAcne_640x640_crop_center.jpg?v=1715317902",
+          desc:"Köpük form temizleyici. Özellikle karma ciltte pratik kullanım sağlar.",
+          ing:"Salisilik Asit (düşük oran), Gliserin",
+          use:"Sabah/akşam 30-40 sn masaj yapıp durula."},
+        {id:9,name:"Yaşlanma Karşıtı Krem",price:329,category:"Bakım",skin:"Tümü",
+          img:"https://glowlab.co.nz/cdn/shop/files/KeyBenefits_a8fd2029-4710-44cc-bef9-748af44e19d7_640x640_crop_center.jpg?v=1715318462",
+          desc:"Daha dolgun görünüm hedefleyen krem. Nem + destek içerikler.",
+          ing:"Peptit, Ceramide",
+          use:"Akşam rutininde serum sonrası uygula."},
+        {id:10,name:"Glowy Highlighter",price:249,category:"Makyaj",skin:"Tümü",
+          img:"https://img.joomcdn.net/e4627d37b1adc29577914b8f3a2e5208931c67da_original.jpeg",
+          desc:"Işıltı veren highlighter. Kat kat uygulanabilir.",
+          ing:"Mika, Pigment karışımı",
+          use:"Elmacık kemiği, burun ucu, göz pınarına hafif uygula."},
+        {id:11,name:"Keratin Saç Bakım Yağı",price:289,category:"Saç",skin:"Tümü",
+          img:"https://glowlab.co.nz/cdn/shop/files/GLOWLABHAIR7027_640x640_crop_center.jpg?v=1733267931",
+          desc:"Elektriklenmeyi azaltmaya yardımcı saç yağı. Parlaklık verir.",
+          ing:"Keratin, Argan yağı",
+          use:"Nemli/ kuru saça 1-2 pompa, boy-uca uygula."},
+        {id:12,name:"Hacim Veren Şampuan",price:169,category:"Saç",skin:"Tümü",
+          img:"https://glowlab.co.nz/cdn/shop/files/Lifestyle_7893913e-4c90-4886-85ca-282ed3c3e77a_640x640_crop_center.jpg?v=1715305120",
+          desc:"Hacim görünümü hedefleyen günlük şampuan.",
+          ing:"Protein kompleksi",
+          use:"Islak saça masaj, 1-2 dk beklet, durula."},
+        {id:13,name:"Shea Butter Vücut Losyonu",price:219,category:"Vücut",skin:"Tümü",
+          img:"https://glowlab.co.nz/cdn/shop/files/Body_Lotion_640x640_crop_center.jpg?v=1715320576",
+          desc:"Shea butter ile yoğun nem desteği. Duş sonrası ideal.",
+          ing:"Shea Butter, Vitamin E",
+          use:"Duştan sonra hafif nemli tene uygula."},
+        {id:14,name:"Lime Duş Jeli",price:149,category:"Vücut",skin:"Tümü",
+          img:"https://glowlab.co.nz/cdn/shop/files/KeyBenefits_b161308b-8210-486f-80c6-9b0c9087a2c4_640x640_crop_center.jpg?v=1750907468",
+          desc:"Lime ferahlığı ile canlandırıcı duş jeli.",
+          ing:"Lime özü, Nemlendirici ajanlar",
+          use:"Islak cilde köpürt, durula."}
+      ];
+
+      const navLinks = document.querySelectorAll(".nav-links a");
+      const pages = document.querySelectorAll("section.page");
+
+      const productsGrid = document.getElementById("productsGrid");
+      const q = document.getElementById("q");
+      const cat = document.getElementById("cat");
+      const skin = document.getElementById("skin");
+
+      const quizForm = document.getElementById("quizForm");
+      const quizResult = document.getElementById("quizResult");
+
+      const cartFab = document.getElementById("cartFab");
+      const cartPanel = document.getElementById("cartPanel");
+      const cartClose = document.getElementById("cartClose");
+      const cartItemsEl = document.getElementById("cartItems");
+      const cartCountEl = document.getElementById("cartCount");
+      const cartTotalEl = document.getElementById("cartTotal");
+      const cartShippingEl = document.getElementById("cartShipping");
+      const cartGrandTotalEl = document.getElementById("cartGrandTotal");
+      const freeShipLimitText = document.getElementById("freeShipLimitText");
+      const checkoutBtn = document.getElementById("checkoutBtn");
+      const clearCartBtn = document.getElementById("clearCartBtn");
+
+      const chatFab = document.getElementById("chatFab");
+      const chatPanel = document.getElementById("chatPanel");
+      const chatMessages = document.getElementById("chatMessages");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+
+      const productModal = document.getElementById("productModal");
+      const pmClose = document.getElementById("pmClose");
+      const pmTitle = document.getElementById("pmTitle");
+      const pmCat = document.getElementById("pmCat");
+      const pmSkin = document.getElementById("pmSkin");
+      const pmDesc = document.getElementById("pmDesc");
+      const pmIng = document.getElementById("pmIng");
+      const pmUse = document.getElementById("pmUse");
+      const pmAddToCart = document.getElementById("pmAddToCart");
+      let modalProductId = null;
+
+      const checkoutModal = document.getElementById("checkoutModal");
+      const coClose = document.getElementById("coClose");
+      const coSteps = document.getElementById("coSteps");
+      const coStep1 = document.getElementById("coStep1");
+      const coStep2 = document.getElementById("coStep2");
+      const coStep3 = document.getElementById("coStep3");
+      const coStep4 = document.getElementById("coStep4");
+      const coNext1 = document.getElementById("coNext1");
+      const coNext2 = document.getElementById("coNext2");
+      const coNext3 = document.getElementById("coNext3");
+      const coBack2 = document.getElementById("coBack2");
+      const coBack3 = document.getElementById("coBack3");
+      const coBack4 = document.getElementById("coBack4");
+      const coFinish = document.getElementById("coFinish");
+      const coSummary = document.getElementById("coSummary");
+      const coShipMethod = document.getElementById("coShipMethod");
+
+      const reviewForm = document.getElementById("reviewForm");
+      const reviewProduct = document.getElementById("reviewProduct");
+      const reviewRating = document.getElementById("reviewRating");
+      const reviewName = document.getElementById("reviewName");
+      const reviewText = document.getElementById("reviewText");
+      const reviewsList = document.getElementById("reviewsList");
+      const clearReviewsBtn = document.getElementById("clearReviewsBtn");
+
+      const CART_KEY = "glowlab_cart_v1";
+      const REVIEWS_KEY = "glowlab_reviews_v1";
+      const QUIZ_SKIN_KEY = "glowlab_quiz_skin_v1";
+
+      const SHIPPING_FLAT_FEE = 99;
+      const FREE_SHIPPING_MIN = 1000;
+      freeShipLimitText.textContent = FREE_SHIPPING_MIN + "₺";
+
+      function showPage(id){
+        pages.forEach(p=>p.classList.toggle("active", p.id===id));
+        navLinks.forEach(a=>a.classList.toggle("active", a.dataset.page===id));
+        if(location.hash !== "#"+id) history.replaceState(null,"","#"+id);
+      }
+
+      function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+      function loadCart(){
+        try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
+        catch { return []; }
+      }
+      function loadReviews(){
+        try { return JSON.parse(localStorage.getItem(REVIEWS_KEY)) || []; }
+        catch { return []; }
+      }
+      function saveReviews(list){ localStorage.setItem(REVIEWS_KEY, JSON.stringify(list)); }
+
+      function formatStars(n){ return "⭐".repeat(n); }
+
+      navLinks.forEach(a=>{
+        a.addEventListener("click", e=>{
+          e.preventDefault();
+          showPage(a.dataset.page);
+        });
+      });
+      document.querySelectorAll("[data-goto]").forEach(btn=>{
+        btn.addEventListener("click", ()=> showPage(btn.dataset.goto));
+      });
+      if(location.hash){
+        const target = location.hash.replace("#","");
+        if(document.getElementById(target)) showPage(target);
+      }
+
+      function renderProducts(list){
+        productsGrid.innerHTML = "";
+        list.forEach(p=>{
+          const card = document.createElement("article");
+          card.className="card";
+          card.setAttribute("role","button");
+          card.setAttribute("tabindex","0");
+          card.innerHTML = `
+            <img src="${p.img}" alt="${p.name}">
+            <div class="card-body">
+              <h3>${p.name}</h3>
+              <div>
+                <span class="badge">${p.category}</span>
+                <span class="badge">${p.skin}</span>
+              </div>
+              <p class="price">${p.price}₺</p>
+              <button class="btn btn-small add-to-cart" data-id="${p.id}" type="button">Sepete Ekle</button>
+              <span class="note">Detay için karta tıkla</span>
+            </div>
+          `;
+          card.addEventListener("click",(e)=>{
+            if(e.target.closest(".add-to-cart")) return;
+            openProductModal(p.id);
+          });
+          card.addEventListener("keydown",(e)=>{
+            if(e.key==="Enter" || e.key===" "){
+              e.preventDefault();
+              openProductModal(p.id);
+            }
+          });
+          productsGrid.appendChild(card);
+        });
+      }
+
+      function applyFilters(){
+        const term = (q.value || "").toLowerCase();
+        const c = cat.value || "*";
+        const s = skin.value || "*";
+        const filtered = PRODUCTS.filter(p =>
+          (c==="*" || p.category===c) &&
+          (s==="*" || p.skin===s) &&
+          p.name.toLowerCase().includes(term)
+        );
+        renderProducts(filtered);
+      }
+
+      q.addEventListener("input", applyFilters);
+      cat.addEventListener("input", applyFilters);
+      skin.addEventListener("input", applyFilters);
+
+      productsGrid.addEventListener("click", (e)=>{
+        const btn = e.target.closest(".add-to-cart");
+        if(btn){
+          const id = Number(btn.dataset.id);
+          addToCart(id);
+        }
+      });
+
+      function openProductModal(id){
+        const p = PRODUCTS.find(x=>x.id===id);
+        if(!p) return;
+        modalProductId = id;
+        pmTitle.textContent = p.name;
+        pmCat.textContent = p.category;
+        pmSkin.textContent = p.skin;
+        pmDesc.textContent = p.desc || "";
+        pmIng.textContent = p.ing || "";
+        pmUse.textContent = p.use || "";
+        productModal.classList.add("open");
+      }
+      function closeProductModal(){
+        productModal.classList.remove("open");
+        modalProductId = null;
+      }
+      pmClose.addEventListener("click", closeProductModal);
+      productModal.addEventListener("click",(e)=>{
+        if(e.target === productModal) closeProductModal();
+      });
+      pmAddToCart.addEventListener("click", ()=>{
+        if(modalProductId!=null) addToCart(modalProductId);
+      });
+
+      let cart = loadCart();
+
+      function addToCart(id){
+        const product = PRODUCTS.find(p=>p.id===id);
+        if(!product) return;
+        const existing = cart.find(item=>item.id===id);
+        if(existing) existing.qty += 1;
+        else cart.push({id:product.id,name:product.name,price:product.price,qty:1});
+        saveCart();
+        updateCartUI();
+        cartPanel.classList.add("open");
+      }
+
+      function changeQty(id,delta){
+        const item = cart.find(i=>i.id===id);
+        if(!item) return;
+        item.qty += delta;
+        if(item.qty<=0) cart = cart.filter(i=>i.id!==id);
+        saveCart();
+        updateCartUI();
+      }
+
+      function updateCartUI(){
+        cartItemsEl.innerHTML = "";
+        if(cart.length===0){
+          cartItemsEl.innerHTML = `<p class="cart-empty">Sepetiniz boş.</p>`;
+        }else{
+          cart.forEach(item=>{
+            const row = document.createElement("div");
+            row.className="cart-item";
+            row.innerHTML = `
+              <div class="cart-item-info">
+                <div>${item.name}</div>
+                <div class="note">${item.price}₺ x ${item.qty}</div>
+              </div>
+              <div class="cart-qty">
+                <button type="button" data-action="dec" data-id="${item.id}">-</button>
+                <span>${item.qty}</span>
+                <button type="button" data-action="inc" data-id="${item.id}">+</button>
+              </div>
+            `;
+            cartItemsEl.appendChild(row);
+          });
+        }
+
+        const total = cart.reduce((sum,i)=>sum+i.price*i.qty,0);
+        cartTotalEl.textContent = total+"₺";
+
+        const shipping = (total === 0) ? 0 : (total >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FLAT_FEE);
+        const grandTotal = total + shipping;
+
+        cartShippingEl.textContent = shipping + "₺";
+        cartGrandTotalEl.textContent = grandTotal + "₺";
+
+        const count = cart.reduce((sum,i)=>sum+i.qty,0);
+        cartCountEl.textContent = count;
+      }
+
+      cartFab.addEventListener("click",()=>cartPanel.classList.toggle("open"));
+      cartClose.addEventListener("click",()=>cartPanel.classList.remove("open"));
+
+      cartItemsEl.addEventListener("click",(e)=>{
+        const btn = e.target.closest("button[data-action]");
+        if(!btn) return;
+        const id = Number(btn.dataset.id);
+        if(btn.dataset.action==="inc") changeQty(id,1);
+        if(btn.dataset.action==="dec") changeQty(id,-1);
+      });
+
+      clearCartBtn.addEventListener("click", ()=>{
+        cart = [];
+        saveCart();
+        updateCartUI();
+        alert("Sepet temizlendi.");
+      });
+
+      function setCheckoutStep(n){
+        coSteps.querySelectorAll(".step").forEach(s=>{
+          s.classList.toggle("active", Number(s.dataset.step)===n);
+        });
+        coStep1.style.display = (n===1) ? "block" : "none";
+        coStep2.style.display = (n===2) ? "block" : "none";
+        coStep3.style.display = (n===3) ? "block" : "none";
+        coStep4.style.display = (n===4) ? "block" : "none";
+      }
+
+      function buildSummary(){
+        const total = cart.reduce((sum,i)=>sum+i.price*i.qty,0);
+        const shipping = (total === 0) ? 0 : (total >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FLAT_FEE);
+        const grand = total + shipping;
+        const lines = cart.map(i=>`• ${i.name} x${i.qty} = ${i.price*i.qty}₺`).join("<br>");
+        coSummary.innerHTML = `
+          <div>${lines}</div>
+          <hr class="soft">
+          <div class="cart-footer-top"><span>Ara Toplam</span><span><b>${total}₺</b></span></div>
+          <div class="cart-footer-top"><span>Kargo (Worldwide)</span><span><b>${shipping}₺</b></span></div>
+          <div class="cart-footer-top"><span>Genel Toplam</span><span><b>${grand}₺</b></span></div>
+          <p class="note" style="margin-top:8px">Kargo yöntemi: <b>${coShipMethod.value}</b> (demo)</p>
+        `;
+      }
+
+      function openCheckout(){
+        if(cart.length===0){
+          alert("Sepet boş görünüyor 😊 Önce ürün eklemeyi dene.");
+          return;
+        }
+        setCheckoutStep(1);
+        checkoutModal.classList.add("open");
+      }
+      function closeCheckout(){ checkoutModal.classList.remove("open"); }
+
+      checkoutBtn.addEventListener("click", openCheckout);
+      coClose.addEventListener("click", closeCheckout);
+      checkoutModal.addEventListener("click",(e)=>{
+        if(e.target===checkoutModal) closeCheckout();
+      });
+
+      coNext1.addEventListener("click", ()=> setCheckoutStep(2));
+      coBack2.addEventListener("click", ()=> setCheckoutStep(1));
+      coNext2.addEventListener("click", ()=> setCheckoutStep(3));
+      coBack3.addEventListener("click", ()=> setCheckoutStep(2));
+      coNext3.addEventListener("click", ()=> { buildSummary(); setCheckoutStep(4); });
+      coBack4.addEventListener("click", ()=> setCheckoutStep(3));
+      coFinish.addEventListener("click", ()=>{
+        alert("Demo sipariş tamamlandı! 🎉 (Gerçek ödeme alınmıyor)");
+        closeCheckout();
+      });
+
+      quizForm.addEventListener("submit", (e)=>{
+        e.preventDefault();
+        const oil   = quizForm.elements["oil"].value;
+        const tight = quizForm.elements["tight"].value;
+        const acne  = quizForm.elements["acne"].value;
+
+        let type = "Normal";
+        if(oil==="high" && acne!=="none") type = "Yağlı";
+        else if(tight==="yes") type = "Kuru";
+        else if(oil==="tzone") type = "Karma";
+
+        quizResult.textContent =
+          "Tahmini cilt tipin: " + type +
+          ". Ürünler sayfasında \"" + type + "\" veya \"Tümü\" etiketli ürünlere bakabilirsin.";
+        quizResult.style.display="block";
+        quizResult.focus();
+
+        const mapped = (type==="Normal") ? "*" : type;
+        localStorage.setItem(QUIZ_SKIN_KEY, mapped);
+
+        showPage("products");
+        skin.value = mapped;
+        applyFilters();
+      });
+
+      function addChatMessage(text,from="bot"){
+        const div = document.createElement("div");
+        div.className = "msg " + (from==="user"?"user":"bot");
+        div.innerHTML = `<span>${text}</span>`;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      function getBotReply(text){
+        const t = text.toLowerCase();
+        if(t.includes("kargo") || t.includes("kargom") || t.includes("teslim")){
+          return `Worldwide shipping var. ${FREE_SHIPPING_MIN}₺ ve üzeri siparişlerde kargo ücretsiz. 📦`;
+        }
+        if(t.includes("iade") || t.includes("değişim")){
+          return "Bu site ders projesi olduğu için gerçek satış ve iade yok. Ama gerçek projede 14 gün iade politikası ekleyebilirsin. ♻️";
+        }
+        if(t.includes("ürün") || t.includes("hangi") || t.includes("öner") || t.includes("cilt tipi")){
+          return "Cilt tipine göre öneri için 'Cilt Testi'ni çöz veya Ürünler sayfasında filtreleri kullan. 💄";
+        }
+        if(t.includes("saç")){
+          return "Saç için 'Saç' kategorisindeki şampuan ve bakım yağını deneyebilirsin. 💇‍♀️";
+        }
+        if(t.includes("vücut") || t.includes("duş") || t.includes("losyon")){
+          return "Vücut için shea butter losyon + duş jeli güzel ikili olur. 🧴";
+        }
+        if(t.includes("fiyat") || t.includes("indirim")){
+          return "Fiyatlar örnek. Gerçek e-ticarette kupon/kampanya modülü eklenebilir. 💸";
+        }
+        return "Menüden Ürünler, Cilt Testi veya Yorumlar bölümüne göz atabilirsin. 🌸";
+      }
+
+      chatFab.addEventListener("click",()=>{
+        chatPanel.classList.toggle("open");
+        if(chatPanel.classList.contains("open")){
+          if(!chatMessages.hasChildNodes()){
+            addChatMessage("Merhaba! Kargo, iade, cilt tipi, saç veya vücut bakımı hakkında sorabilirsin. 💬");
+          }
+          chatInput.focus();
+        }
+      });
+
+      chatForm.addEventListener("submit",(e)=>{
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if(!text) return;
+        addChatMessage(text,"user");
+        chatInput.value="";
+        setTimeout(()=> addChatMessage(getBotReply(text),"bot"), 250);
+      });
+
+      function renderReviews(){
+        const selectedId = Number(reviewProduct.value);
+        const all = loadReviews();
+        const list = all.filter(r => r.productId === selectedId);
+
+        if(list.length === 0){
+          reviewsList.innerHTML = "Henüz yorum yok.";
+          return;
+        }
+
+        reviewsList.innerHTML = list
+          .slice().reverse()
+          .map(r => `
+            <div style="padding:10px 0;border-bottom:1px solid #eee">
+              <div style="font-weight:700">${formatStars(r.rating)} <span class="note">(${r.rating}/5)</span></div>
+              <div class="note">${r.name} • ${new Date(r.date).toLocaleDateString("tr-TR")}</div>
+              <div style="margin-top:6px">${r.text}</div>
+            </div>
+          `).join("");
+      }
+
+      reviewProduct.innerHTML = PRODUCTS.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+      reviewProduct.addEventListener("change", renderReviews);
+
+      reviewForm.addEventListener("submit",(e)=>{
+        e.preventDefault();
+        const productId = Number(reviewProduct.value);
+        const rating = Number(reviewRating.value);
+        const name = reviewName.value.trim();
+        const text = reviewText.value.trim();
+        if(!name || !text) return;
+
+        const all = loadReviews();
+        all.push({ productId, rating, name, text, date: new Date().toISOString() });
+        saveReviews(all);
+
+        reviewText.value = "";
+        renderReviews();
+        alert("Yorumun kaydedildi! ✨");
+      });
+
+      clearReviewsBtn.addEventListener("click", ()=>{
+        localStorage.removeItem(REVIEWS_KEY);
+        renderReviews();
+        alert("Yorumlar temizlendi.");
+      });
+
+      const initialSkin = localStorage.getItem(QUIZ_SKIN_KEY);
+      if(initialSkin) skin.value = initialSkin;
+
+      applyFilters();
+      updateCartUI();
+      renderReviews();
+    });
+  </script>
+</body>
+</html>
